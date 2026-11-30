@@ -2,6 +2,7 @@ package uwlax.cs440.appointmentBooking.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import uwlax.cs440.appointmentBooking.model.Appointment;
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -47,4 +48,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     // Used to detect double-booking.
     List<Appointment> findByUserIdAndBookedTrueAndCancelledFalse(long userId);
 
+
+    // Booked appointments (cancelled ones included) that start within a date range
+    List<Appointment> findByBookedTrueAndTimeBetween(LocalDateTime start, LocalDateTime end);
 }

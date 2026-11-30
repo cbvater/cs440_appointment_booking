@@ -34,7 +34,8 @@
     </button>
 
     <div class="profile-wrapper">
-      <button class="nav-button profile-button">Profile ▾</button>
+      <button class="nav-button profile-button"
+              th:text="${session.user != null ? session.user.username : 'Profile'} + ' ▾'">Profile ▾</button>
       <div class="profile-dropdown hidden">
         <form action="/logout" method="post">
           <button type="submit" class="dropdown-item">Log Out</button>

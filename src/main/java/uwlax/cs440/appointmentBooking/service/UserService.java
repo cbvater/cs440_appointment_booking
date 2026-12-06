@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import uwlax.cs440.appointmentBooking.model.User;
 import uwlax.cs440.appointmentBooking.repository.UserRepository;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -79,5 +80,13 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    /* searches for all user accounts */
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public User getById(long id) {
+        return userRepository.findById(id).orElse(null);
+    }
 
 }

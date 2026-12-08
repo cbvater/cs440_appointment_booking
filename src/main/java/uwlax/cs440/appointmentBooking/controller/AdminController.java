@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -18,6 +19,7 @@ import uwlax.cs440.appointmentBooking.service.ReportService;
 import jakarta.servlet.http.HttpSession;
 import uwlax.cs440.appointmentBooking.model.Appointment;
 import uwlax.cs440.appointmentBooking.model.ServiceProvider;
+import uwlax.cs440.appointmentBooking.model.User;
 import uwlax.cs440.appointmentBooking.service.AppointmentService;
 import uwlax.cs440.appointmentBooking.service.NotificationService;
 import uwlax.cs440.appointmentBooking.service.UserService;
@@ -47,17 +49,16 @@ import uwlax.cs440.appointmentBooking.service.UserService;
  */
 @Controller
 public class AdminController {
-    //private final UserService userService;
+    private final UserService userService;
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
-
     private final ReportService reportService;
 
     public AdminController(UserService userService,
                            AppointmentService appointmentService,
                            NotificationService notificationService,
                            ReportService reportService){
-        //this.userService = userService;
+        this.userService = userService;
         this.appointmentService = appointmentService;
         this.notificationService = notificationService;
         this.reportService = reportService;
@@ -163,6 +164,11 @@ public class AdminController {
     @GetMapping("/adminAllAppts")
     public String adminAllAppts(@RequestParam(required = false) String category,
                                 @RequestParam(required = false) String providerName,
+                                @RequestParam(required = false) String userName,
+                                @RequestParam(required = false) Boolean showUnbooked,
+                                @RequestParam(required = false) Boolean showCancelled,
+                                @RequestParam(required = false) Boolean showPast,
+                                @RequestParam(required = false) Boolean showInactive,
                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                                 LocalDate date,
                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
@@ -175,17 +181,95 @@ public class AdminController {
             return "redirect:/login";
         }
 
-        List<Appointment> appointments = appointmentService.searchAllAppointments(
-            null, category, providerName, date, startTime, endTime
-        );
+        // AI generated section so that the checkboxes are all checked by default when you first load the page
+        // but still saves which checkboxes were unchecked between searches
+
+        boolean firstLoad =
+                showUnbooked == null &&
+                        showCancelled == null &&
+                        showPast == null &&
+                        showInactive == null;
+
+        if (firstLoad) {
+            showUnbooked = true;
+            showCancelled = true;
+            showPast = true;
+            showInactive = true;
+        }
+        else {
+            showUnbooked = showUnbooked != null;
+            showCancelled = showCancelled != null;
+            showPast = showPast != null;
+            showInactive = showInactive != null;
+        }
+
+        List<Appointment> appointments = appointmentService.searchAllAppointments(null, category, providerName, date, startTime, endTime );
+
+        Map<Long, User> userProfiles = userService.getAllUsers().stream().collect(Collectors.toMap(User::getUserId, user -> user));
+
         Map<Long, ServiceProvider> providerProfiles = appointmentService.getProviderProfiles(appointments);
+
+        if (userName != null && !userName.isBlank()) {
+            String search = userName.trim().toLowerCase();
+
+            appointments = appointments.stream().filter(appt -> {
+                User user = userProfiles.get(appt.getUserId());
+
+                if (user == null) {
+                    return false;
+                }
+
+                String fullName = (user.getFirstName() + " " + user.getLastName()).toLowerCase();
+
+                return fullName.contains(search);
+            }).toList();
+        }
+
+        if (!showUnbooked) {
+            appointments = appointments.stream().filter(Appointment::isBooked).toList();
+        }
+
+        if (!showCancelled) {
+            appointments = appointments.stream().filter(a -> !a.isCancelled()).toList();
+        }
+
+        if (!showPast) {
+            appointments = appointments.stream().filter(a -> a.getTime().isAfter(java.time.LocalDateTime.now())).toList();
+        }
+
+        if (!showInactive) {
+
+            appointments = appointments.stream().filter(appt -> {
+                // Active appointments are always shown
+                if (!appt.isCancelled()) {
+                    return true;
+                }
+
+                User user = userProfiles.get(appt.getUserId());
+
+                boolean inactiveUser = user != null && !user.isActive();
+
+                ServiceProvider provider = providerProfiles.get(appt.getServiceProviderId());
+
+                boolean inactiveProvider = provider != null && provider.getUser() != null && !provider.getUser().isActive();
+
+                return !(inactiveUser || inactiveProvider);
+            }).toList();
+        }
+
         model.addAttribute("appointments", appointments);
         model.addAttribute("providerProfiles", providerProfiles);
+        model.addAttribute("userProfiles", userProfiles);
         model.addAttribute("selectedCategory", category);
         model.addAttribute("providerName", providerName);
         model.addAttribute("selectedDate", date);
         model.addAttribute("startTime", startTime);
         model.addAttribute("endTime", endTime);
+        model.addAttribute("userName", userName);
+        model.addAttribute("showUnbooked", showUnbooked);
+        model.addAttribute("showCancelled", showCancelled);
+        model.addAttribute("showPast", showPast);
+        model.addAttribute("showInactive", showInactive);
 
         return "adminAllAppts";
 

@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import uwlax.cs440.appointmentBooking.service.ReportService;
 import jakarta.servlet.http.HttpSession;
 import uwlax.cs440.appointmentBooking.model.Appointment;
 import uwlax.cs440.appointmentBooking.model.ServiceProvider;
 import uwlax.cs440.appointmentBooking.service.AppointmentService;
 import uwlax.cs440.appointmentBooking.service.NotificationService;
+import uwlax.cs440.appointmentBooking.service.ReportService;
 import uwlax.cs440.appointmentBooking.service.UserService;
 
 /**
@@ -71,7 +71,7 @@ public class AdminController {
 
         long userID = (long) session.getAttribute("userId");
 
-        List<Appointment> appointments = appointmentService.getCustomerBookingsInOrder(userID);
+        List<Appointment> appointments = appointmentService.getUpcomingCustomerBookingsInOrder(userID);
 
         model.addAttribute("appointments", appointments);
 
@@ -153,10 +153,17 @@ public class AdminController {
     }
 
     @GetMapping("/adminApptHistory")
-    public String adminApptHistory(HttpSession session) {
+    public String adminApptHistory(HttpSession session, Model model) {
         if (!"Admin".equals(session.getAttribute("role"))) {
             return "redirect:/login";
         }
+
+        long userID = (long) session.getAttribute("userId");
+
+        List<Appointment> appointments = appointmentService.getPastCustomerBookingsInOrder(userID);
+
+        model.addAttribute("appointments", appointments);
+
         return "adminApptHistory";
     }
 
@@ -197,6 +204,7 @@ public class AdminController {
 
     @GetMapping("/adminReports")
     public String adminReports(@RequestParam(required = false) List<String> months,
+                               @RequestParam(required = false) String period,
                                HttpSession session,
                                Model model) {
         if (!"Admin".equals(session.getAttribute("role"))) {
@@ -208,11 +216,18 @@ public class AdminController {
         // No months in the URL = first visit, so just show the button
         if (months != null && !months.isEmpty()) {
             try {
-                model.addAttribute("report", reportService.generateUserReport(months));
+                model.addAttribute("userReport", reportService.generateUserReport(months));
+            } catch (IllegalArgumentException ex) {
+                model.addAttribute("error", ex.getMessage());
+            }
+        } else if(period != null && !period.isBlank()) {
+            try {
+                model.addAttribute("appointmentReport",reportService.generateAppointmentReport(period));
             } catch (IllegalArgumentException ex) {
                 model.addAttribute("error", ex.getMessage());
             }
         }
+        
         return "adminReports";
     }
 

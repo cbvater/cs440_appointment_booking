@@ -1,10 +1,11 @@
 package uwlax.cs440.appointmentBooking.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import uwlax.cs440.appointmentBooking.model.Appointment;
 import java.time.LocalDateTime;
-
 import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import uwlax.cs440.appointmentBooking.model.Appointment;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
@@ -22,6 +23,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     // Customers full list of bookings in order
     List<Appointment> findByUserIdAndBookedTrueOrderByTimeAsc(long userId);
+
+    // Customers full list of upcoming bookings in order
+    List<Appointment> findByUserIdAndBookedTrueAndTimeAfterOrderByTimeAsc(
+                                                    long userId, LocalDateTime now);
+
+    // Customers past appointments for history
+    List<Appointment> findByUserIdAndBookedTrueAndTimeLessThanEqualOrderByTimeAsc(
+                                                                long userId, LocalDateTime now);                                                    
 
     // Every open slot across all providers, e.g. for a search/browse page
     List<Appointment> findByBookedFalse();

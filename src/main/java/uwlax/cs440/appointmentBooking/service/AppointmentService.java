@@ -52,6 +52,16 @@ public class AppointmentService {
         return repo.findByUserIdAndBookedTrueOrderByTimeAsc(userId);
     }
 
+    public List<Appointment> getUpcomingCustomerBookingsInOrder(long userId) {
+        return repo.findByUserIdAndBookedTrueAndTimeAfterOrderByTimeAsc(userId, LocalDateTime.now());
+    }
+
+    public List<Appointment> getPastCustomerBookingsInOrder(long userId) {
+        LocalDateTime now = LocalDateTime.now();
+        return repo.findByUserIdAndBookedTrueAndTimeLessThanEqualOrderByTimeAsc(
+                                                                userId, now);
+    }
+
     public List<Appointment> getProviderBookings(long providerId) {
         return repo.findByServiceProviderIdAndBookedTrueOrderByTimeAsc(providerId);
     }

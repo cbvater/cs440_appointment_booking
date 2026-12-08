@@ -91,8 +91,8 @@
             <p><strong>Category: </strong><span th:text="${appointment.category}"></span></p>
             <p><strong>Location: </strong><span th:text="${appointment.location}"></span></p>
             <p><strong>Booked: </strong>
-                <span th:if="${appointment.booked}" class="booked-label">Booked</span>
-                <span th:unless="${appointment.booked}" class="booked-label">Available</span>
+                <span th:if="${appointment.booked}" class="booked-label">Yes</span>
+                <span th:unless="${appointment.booked}" class="booked-label">No</span>
             </p>
         </div>
     </div>  

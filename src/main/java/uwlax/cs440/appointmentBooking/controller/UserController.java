@@ -111,7 +111,10 @@ public class UserController {
                 return "redirect:/adminHome";
             }
         }
-        model.addAttribute("error", "Invalid username or password");
+        String error = userService.isDeactivatedAccountLogin(username, password)
+                ? "This account has been deactivated."
+                : "Invalid username or password";
+        model.addAttribute("error", error);
         return "login";
     }
 
@@ -142,6 +145,21 @@ public class UserController {
 */
     @PostMapping("/logout")
     public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/login";
+    }
+
+    @PostMapping("/deleteAccount")
+    public String deleteAccount(HttpSession session) {
+        if (!"User".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+        long userId = ((Number) session.getAttribute("userId")).longValue();
+        try {
+            userService.deleteAccount(userId);
+        } catch (IllegalArgumentException ignored) {
+            // Invalidate the session even if the account was already deleted.
+        }
         session.invalidate();
         return "redirect:/login";
     }

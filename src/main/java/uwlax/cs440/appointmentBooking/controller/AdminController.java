@@ -20,7 +20,6 @@ import uwlax.cs440.appointmentBooking.model.Appointment;
 import uwlax.cs440.appointmentBooking.model.ServiceProvider;
 import uwlax.cs440.appointmentBooking.service.AppointmentService;
 import uwlax.cs440.appointmentBooking.service.NotificationService;
-import uwlax.cs440.appointmentBooking.service.UserService;
 
 /**
  * CONTROLLER LAYER: handles web requests and decides what the user sees next.
@@ -47,17 +46,14 @@ import uwlax.cs440.appointmentBooking.service.UserService;
  */
 @Controller
 public class AdminController {
-    //private final UserService userService;
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
 
     private final ReportService reportService;
 
-    public AdminController(UserService userService,
-                           AppointmentService appointmentService,
+    public AdminController(AppointmentService appointmentService,
                            NotificationService notificationService,
                            ReportService reportService){
-        //this.userService = userService;
         this.appointmentService = appointmentService;
         this.notificationService = notificationService;
         this.reportService = reportService;

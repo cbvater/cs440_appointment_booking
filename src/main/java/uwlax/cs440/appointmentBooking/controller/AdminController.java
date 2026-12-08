@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import uwlax.cs440.appointmentBooking.service.ReportService;
 import jakarta.servlet.http.HttpSession;
 import uwlax.cs440.appointmentBooking.model.Appointment;
 import uwlax.cs440.appointmentBooking.model.ServiceProvider;
@@ -50,12 +51,16 @@ public class AdminController {
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
 
+    private final ReportService reportService;
+
     public AdminController(UserService userService,
-                          AppointmentService appointmentService,
-                          NotificationService notificationService){
+                           AppointmentService appointmentService,
+                           NotificationService notificationService,
+                           ReportService reportService){
         //this.userService = userService;
         this.appointmentService = appointmentService;
         this.notificationService = notificationService;
+        this.reportService = reportService;
     }
 
     @GetMapping("/adminHome")
@@ -186,7 +191,30 @@ public class AdminController {
 
     }
 
+// ------------------------------------------------------------
+// REPORTS
+// ------------------------------------------------------------
 
+    @GetMapping("/adminReports")
+    public String adminReports(@RequestParam(required = false) List<String> months,
+                               HttpSession session,
+                               Model model) {
+        if (!"Admin".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("monthOptions", reportService.monthOptions());
+
+        // No months in the URL = first visit, so just show the button
+        if (months != null && !months.isEmpty()) {
+            try {
+                model.addAttribute("report", reportService.generateUserReport(months));
+            } catch (IllegalArgumentException ex) {
+                model.addAttribute("error", ex.getMessage());
+            }
+        }
+        return "adminReports";
+    }
 
 // ------------------------------------------------------------
     // NOTIFICATIONS

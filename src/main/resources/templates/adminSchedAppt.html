@@ -15,6 +15,7 @@
         <button class="nav-button active" onclick="window.location='/adminSchedAppt'">Schedule Appointments</button>
         <button class="nav-button" onclick="window.location='/adminApptHistory'">Appointment History</button>
         <button class="nav-button" onclick="window.location='/adminAllAppts'">All Appointments</button>
+        <button class="nav-button" onclick="window.location='/adminReports'">Admin Reports</button>
     </div>
 
     <div class="nav-right">
@@ -34,7 +35,8 @@
         </button>
 
         <div class="profile-wrapper">
-            <button class="nav-button profile-button">Profile ▾</button>
+            <button class="nav-button profile-button"
+                    th:text="${session.user != null ? session.user.username : 'Profile'} + ' ▾'">Profile ▾</button>
             <div class="profile-dropdown hidden">
                 <form action="/logout" method="post">
                     <button type="submit" class="dropdown-item">Log Out</button>

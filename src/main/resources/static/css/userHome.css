@@ -463,3 +463,8 @@ main p {
     line-height: 16px;
     text-align: center;
 }
+a.nav-button {
+    text-decoration: none;
+    align-self: center;
+    margin-right: -0.4rem;
+}

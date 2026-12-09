@@ -214,6 +214,51 @@ main p {
     gap: 0.35rem;
 }
 
+.filter-options {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 0.25rem;
+}
+
+.filter-actions {
+    flex-basis: 100%;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.checkbox-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.checkbox-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
 .filter-bar label {
     font-weight: 600;
     font-size: 0.9rem;
@@ -417,4 +462,9 @@ main p {
     font-weight: bold;
     line-height: 16px;
     text-align: center;
+}
+a.nav-button {
+    text-decoration: none;
+    align-self: center;
+    margin-right: -0.4rem;
 }

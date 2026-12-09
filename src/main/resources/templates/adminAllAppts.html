@@ -61,24 +61,30 @@
             </select>
         </div>
         <div class="filter-field">
-            <label for="providerName">Provider name</label>
-            <input type="search" id="providerName" name="providerName"
-                   placeholder="Search by name" th:value="${providerName}">
+            <label for="providerName">Provider name</label><input type="search" id="providerName" name="providerName" placeholder="Search by name" th:value="${providerName}">
         </div>
         <div class="filter-field">
-            <label for="date">Date</label>
-            <input type="date" id="date" name="date" th:value="${selectedDate}">
+            <label for="userName">Name</label><input type="search" id="userName" name="userName" placeholder="Search by name" th:value="${userName}">
         </div>
         <div class="filter-field">
-            <label for="startTime">From</label>
-            <input type="time" id="startTime" name="startTime" th:value="${startTime}">
+            <label for="date">Date</label><input type="date" id="date" name="date" th:value="${selectedDate}">
         </div>
         <div class="filter-field">
-            <label for="endTime">To</label>
-            <input type="time" id="endTime" name="endTime" th:value="${endTime}">
+            <label for="startTime">From</label><input type="time" id="startTime" name="startTime" th:value="${startTime}">
         </div>
-        <button type="submit" class="search-button">Search Appointments</button>
-        <a class="clear-search" href="/adminAllAppts">Clear</a>
+        <div class="filter-field">
+            <label for="endTime">To</label><input type="time" id="endTime" name="endTime" th:value="${endTime}">
+        </div>
+        <div class="filter-options">
+            <label class="checkbox-option"><input type="checkbox" name="showUnbooked" value="true" th:checked="${showUnbooked}">Show Unbooked Appointments</label>
+            <label class="checkbox-option"><input type="checkbox" name="showCancelled" value="true" th:checked="${showCancelled}">Show Cancelled Appointments</label>
+            <label class="checkbox-option"><input type="checkbox" name="showPast" value="true" th:checked="${showPast}">Show Past Appointments</label>
+            <label class="checkbox-option"><input type="checkbox" name="showInactive" value="true" th:checked="${showInactive}">Show Inactive Accounts</label>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="search-button">Search Appointments</button>
+            <a class="clear-search" href="/adminAllAppts">Clear</a>
+        </div>
     </form>
 
     <div th:each="appointment : ${appointments}" class="slot-card"
@@ -90,9 +96,27 @@
             <p><strong>Time: </strong><span th:text="${#temporals.format(appointment.time, 'MMM d, yyyy h:mm a') + ' – ' + #temporals.format(appointment.endTime, 'h:mm a')}"></span></p>
             <p><strong>Category: </strong><span th:text="${appointment.category}"></span></p>
             <p><strong>Location: </strong><span th:text="${appointment.location}"></span></p>
-            <p><strong>Booked: </strong>
-                <span th:if="${appointment.booked}" class="booked-label">Yes</span>
-                <span th:unless="${appointment.booked}" class="booked-label">No</span>
+            <p>
+                <strong>Booked: </strong>
+                <span th:if="${appointment.booked}" class="booked-label">Booked</span>
+                <span th:unless="${appointment.booked}" class="booked-label">Available</span>
+            </p>
+            <p>
+                <strong>Cancelled: </strong>
+                <span th:if="${appointment.cancelled}">Cancelled</span> <span th:unless="${appointment.cancelled}"> Not Cancelled </span>
+            </p>
+            <p th:with="provider=${providerProfiles[appointment.serviceProviderId]}">
+                <strong>Provider: </strong>
+                <span th:text="${provider != null ? provider.user.firstName + ' ' + provider.user.lastName : 'Unknown Provider'}"></span>
+                <span th:if="${provider != null && provider.user.active}"  style="color:green;font-weight:bold;"> Active </span>
+                <span th:if="${provider != null && !provider.user.active}"  style="color:red;font-weight:bold;"> Inactive </span>
+            </p>
+            <p th:with="user=${userProfiles[appointment.userId]}">
+                <strong>User: </strong>
+                <span th:if="${appointment.booked}" th:text="${user != null ? user.firstName + ' ' + user.lastName : 'Unknown User'}"></span>
+                <span th:unless="${appointment.booked}"> Unbooked </span>
+                <span th:if="${appointment.booked && user != null && user.active}"  style="color:green;font-weight:bold;"> Active </span>
+                <span th:if="${appointment.booked && user != null && !user.active}"  style="color:red;font-weight:bold;"> Inactive </span>
             </p>
         </div>
     </div>  

@@ -222,7 +222,9 @@ public class ServiceProviderController {
         }
         long providerId = (long) session.getAttribute("userId");
 
-        List<Appointment> slots = appointmentService.getProviderUnbookedSlots(providerId);
+        List<Appointment> slots = appointmentService.getProviderUnbookedSlots(providerId).stream()
+                .filter(a -> a.getTime().isAfter(java.time.LocalDateTime.now()))
+                .toList();
         model.addAttribute("slots", slots);
 
         return "serviceProviderEditSlots";

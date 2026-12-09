@@ -54,7 +54,8 @@ public class AdminController {
     private final NotificationService notificationService;
     private final ReportService reportService;
 
-    public AdminController(AppointmentService appointmentService,
+    public AdminController(UserService userService,
+                           AppointmentService appointmentService,
                            NotificationService notificationService,
                            ReportService reportService){
         this.userService = userService;

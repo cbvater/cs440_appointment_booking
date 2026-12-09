@@ -3,6 +3,7 @@ package uwlax.cs440.appointmentBooking.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,9 @@ import uwlax.cs440.appointmentBooking.repository.ServiceProviderRepository;
 
 @Service
 public class AppointmentService {
+
+    private static final DateTimeFormatter NOTIFICATION_TIME =
+            DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a", Locale.US);
 
     private final AppointmentRepository repo;
     private final ServiceProviderRepository serviceProviderRepository;
@@ -410,6 +414,29 @@ public class AppointmentService {
 
     private boolean overlaps(Appointment a, LocalDateTime start, LocalDateTime end) {
         return a.getTime().isBefore(end) && start.isBefore(a.getEndTime());
+    }
+
+    /**
+     * Cancels every upcoming active booking held by a customer and notifies
+     * each affected service provider. Past appointments remain as history.
+     *
+     * @return the number of appointments cancelled
+     */
+    public int cancelFutureBookingsForUser(long userId, String customerName) {
+        LocalDateTime now = LocalDateTime.now();
+        List<Appointment> upcoming = repo.findByUserIdAndBookedTrueAndCancelledFalse(userId).stream()
+                .filter(appointment -> appointment.getTime().isAfter(now))
+                .toList();
+
+        for (Appointment appointment : upcoming) {
+            appointment.setCancelled(true);
+            notificationService.notifyUser(appointment.getServiceProviderId(),
+                    "Appointment \"" + appointment.getName() + "\" on "
+                            + appointment.getTime().format(NOTIFICATION_TIME) + " with " + customerName
+                            + " was cancelled because the customer's account was deleted.");
+        }
+        repo.saveAll(upcoming);
+        return upcoming.size();
     }
 
     /** Customer cancels their booking */

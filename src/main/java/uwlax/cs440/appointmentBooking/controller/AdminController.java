@@ -54,8 +54,7 @@ public class AdminController {
     private final NotificationService notificationService;
     private final ReportService reportService;
 
-    public AdminController(UserService userService,
-                           AppointmentService appointmentService,
+    public AdminController(AppointmentService appointmentService,
                            NotificationService notificationService,
                            ReportService reportService){
         this.userService = userService;
@@ -311,7 +310,7 @@ public class AdminController {
                 model.addAttribute("error", ex.getMessage());
             }
         }
-        
+
         return "adminReports";
     }
 

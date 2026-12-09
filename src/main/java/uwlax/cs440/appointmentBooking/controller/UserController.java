@@ -222,10 +222,17 @@ public class UserController {
     }
 
     @GetMapping("/userApptHistory")
-    public String userApptHistory(HttpSession session) {
+    public String userApptHistory(HttpSession session, Model model) {
         if (!"User".equals(session.getAttribute("role"))) {
             return "redirect:/login";
         }
+
+        long userID = (long) session.getAttribute("userId");
+
+        List<Appointment> appointments = appointmentService.getPastCustomerBookingsInOrder(userID);
+
+        model.addAttribute("appointments", appointments);
+
         return "userApptHistory";
     }
 

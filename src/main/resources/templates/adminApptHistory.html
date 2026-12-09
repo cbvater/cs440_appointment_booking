@@ -49,7 +49,34 @@
 
 <main>
     <h1>Appointment History</h1>
-    <p>Your past appointments will appear here.</p>
+    <div th:if="${#lists.isEmpty(appointments)}">
+        <p>Your past appointments will appear here.</p>
+    </div>
+    
+    <div th:each="appointment : ${appointments}" class="slot-card">
+
+    <div class="slot-info">
+        <h2 th:text="${appointment.name}"></h2>
+
+        <p>
+            <strong>Time: </strong>
+            <span th:text="${#temporals.format(appointment.time, 'MMM d, yyyy h:mm a') + ' - ' + #temporals.format(appointment.endTime, 'h:mm a')}"></span>
+        </p>
+
+        <p>
+            <strong>Category: </strong>
+            <span th:text="${appointment.category}"></span>
+        </p>
+
+        <p>
+            <strong>Location: </strong>
+            <span th:text="${appointment.location}"></span>
+        </p>
+    </div>
+
+</div>
+
+
 </main>
 
 <div id="deleteModal" class="modal hidden">

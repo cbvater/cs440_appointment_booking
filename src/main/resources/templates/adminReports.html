@@ -1,124 +1,130 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Reports</title>
     <link rel="stylesheet" href="/css/userHome.css">
 
-<style>
-.report-page {
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 28px 32px 48px;
-    box-sizing: border-box;
-}
+    <style>
+    .report-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 28px 32px 48px;
+        box-sizing: border-box;
+    }
 
-/* Title on the left, button on the right */
-.report-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 20px;
-}
-.report-header h1 { margin: 0; }
+    /* Title and report buttons */
+    .report-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .report-header h1 { margin: 0; }
 
-.report-btn {
-    background: #2f6b66;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-.report-btn:hover { background: #255853; }
-.report-btn.secondary { background: #e3e8e7; color: #1f2d2b; }
-.report-btn.secondary:hover { background: #d3dad8; }
+    .report-buttons {
+            display: flex;
+            gap: 12px;
+        }
 
-.report-error {
-    background: #fdecea;
-    color: #8a1c14;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 16px;
-}
+    .report-btn {
+        background: #2f6b66;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .report-btn:hover { background: #255853; }
+    .report-btn.secondary { background: #e3e8e7; color: #1f2d2b; }
+    .report-btn.secondary:hover { background: #d3dad8; }
 
-/* White card that holds the table */
-.report-card {
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    padding: 20px 24px;
-}
-.report-card h2 { margin: 0 0 4px; }
-.report-months { color: #5a6b69; margin: 0 0 16px; }
+    .report-error {
+        background: #fdecea;
+        color: #8a1c14;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+    }
 
-.table-wrap { overflow-x: auto; }
+    /* White card that holds the table */
+    .report-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        padding: 20px 24px;
+        margin-top: 24px;
+    }
+    .report-card h2 { margin: 0 0 4px; }
+    .report-months { color: #5a6b69; margin: 0 0 16px; }
 
-.report-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-.report-table th,
-.report-table td {
-    padding: 12px 14px;
-    text-align: center;
-    border-bottom: 1px solid #e3e8e7;
-    white-space: nowrap;
-}
-.report-table th:first-child,
-.report-table td:first-child,
-.report-table th:nth-child(2),
-.report-table td:nth-child(2),
-.report-table th:nth-child(3),
-.report-table td:nth-child(3) { text-align: left; }
+    .table-wrap { overflow-x: auto; }
 
-.report-table th {
-    background: #2f6b66;
-    color: #fff;
-    font-weight: 600;
-    white-space: nowrap;
-}
-.report-table th:first-child { border-top-left-radius: 8px; }
-.report-table th:last-child { border-top-right-radius: 8px; }
-.report-table tbody tr:nth-child(even) { background: #f6f8f8; }
-.report-table tbody tr:hover { background: #eaf1f0; }
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .report-table th,
+    .report-table td {
+        padding: 12px 14px;
+        text-align: center;
+        border-bottom: 1px solid #e3e8e7;
+        white-space: nowrap;
+    }
+    .report-table th:first-child,
+    .report-table td:first-child,
+    .report-table th:nth-child(2),
+    .report-table td:nth-child(2),
+    .report-table th:nth-child(3),
+    .report-table td:nth-child(3) { text-align: left; }
 
-/* Green "Yes" / red "No" pill for the Active column */
-.status-pill {
-    display: inline-block;
-    padding: 2px 12px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-.status-pill.yes { background: #dcf0e3; color: #1d6b3a; }
-.status-pill.no { background: #fdecea; color: #8a1c14; }
+    .report-table th {
+        background: #2f6b66;
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .report-table th:first-child { border-top-left-radius: 8px; }
+    .report-table th:last-child { border-top-right-radius: 8px; }
+    .report-table tbody tr:nth-child(even) { background: #f6f8f8; }
+    .report-table tbody tr:hover { background: #eaf1f0; }
 
-/* Popup */
-dialog#monthDialog {
-    border: none;
-    border-radius: 12px;
-    padding: 24px 28px;
-    min-width: 320px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-}
-dialog#monthDialog::backdrop { background: rgba(0, 0, 0, 0.4); }
-dialog#monthDialog h3 { margin-top: 0; }
-dialog#monthDialog label {
-    display: block;
-    padding: 4px 0;
-    cursor: pointer;
-}
-.dialog-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-}
-</style>
+    /* Green "Yes" / red "No" pill for the Active column */
+    .status-pill {
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .status-pill.yes { background: #dcf0e3; color: #1d6b3a; }
+    .status-pill.no { background: #fdecea; color: #8a1c14; }
+
+    /* Popups */
+    dialog {
+        border: none;
+        border-radius: 12px;
+        padding: 24px 28px;
+        min-width: 320px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog h3 { margin-top: 0; }
+    dialog label {
+        display: block;
+        padding: 4px 0;
+        cursor: pointer;
+    }
+    .dialog-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+    }
+    </style>
 </head>
 <body>
 <nav class="navbar">
@@ -160,16 +166,31 @@ dialog#monthDialog label {
 </nav>
 
 <main class="report-page">
-
     <div class="report-header">
         <h1>Reports</h1>
-        <button type="button" class="report-btn"
-                onclick="document.getElementById('monthDialog').showModal()">
-            Generate user report
-        </button>
+        
+        <div class="report-buttons">
+        
+            <button type="button" 
+                    class="report-btn"
+                    onclick="document.getElementById('monthDialog').showModal()">
+                Generate User Report
+            </button>
+            <button type="button" 
+                    class="report-btn"
+                    onclick="document.getElementById('timePeriodDialog').showModal()">
+                Generate Appointment Report
+            </button>
+        </div>
     </div>
 
-    <!-- POPUP: choose months -->
+    <!-- ERROR MESSAGE -->
+    <div class="report-error"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <!-- User Report POPUP: choose months -->
     <dialog id="monthDialog">
         <form method="get" th:action="@{/adminReports}"
               onsubmit="if (!document.querySelector('#monthDialog input[name=months]:checked')) {
@@ -187,13 +208,105 @@ dialog#monthDialog label {
         </form>
     </dialog>
 
-    <p class="report-error" th:if="${error}" th:text="${error}"></p>
+    <!-- POPUP for Appt Report-->
+    <dialog id="timePeriodDialog">
+        <form method="get" th:action="@{/adminReports}"
+              onsubmit="if (!document.querySelector('#timePeriodDialog input[name=period]:checked')) {
+                            alert('Please select at least one time period.'); return false; }">
+            <h3>Select a time period</h3>
+
+            <label>
+                <input type="radio"
+                       name="period"
+                       value="LAST_7_DAYS"
+                       required>
+                Last 7 Days
+            </label>
+            
+            <label>
+                <input type="radio"
+                       name="period"
+                       value="LAST_30_DAYS"
+                       required>
+                Last 30 Days
+            </label>
+
+            <label>
+                <input type="radio"
+                       name="period"
+                       value="LAST_365_DAYS"
+                       required>
+                Last 365 Days
+            </label>
+
+            <label>
+                <input type="radio"
+                       name="period"
+                       value="ALL_TIME"
+                       required>
+                All Time
+            </label>
+            
+            <div class="dialog-actions">
+                <button type="submit" class="report-btn">Generate</button>
+                <button type="button" class="report-btn secondary"
+                        onclick="this.closest('dialog').close()">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Results for Appt report -->
+     <section class="report-card"
+             th:if="${appointmentReport != null}">
+        <h2>Appointment Report</h2>
+
+        <p class="report-months">
+            Time Period:
+            <span th:switch="${appointmentReport.period()}">
+                <span th:case="'LAST_7_DAYS'">Last 7 Days</span>
+                <span th:case="'LAST_30_DAYS'">Last 30 Days</span>
+                <span th:case="'LAST_365_DAYS'">Last 365 Days</span>
+                <span th:case="'ALL_TIME'">All Time</span>
+            </span>
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Appointments</th>
+                        <th>Booked</th>
+                        <th>Unbooked</th>
+                        <th>Cancelled</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="row : ${appointmentReport.rows()}">
+                        <td th:text="${row.category()}"></td>
+                        <td th:text="${row.total()}"></td>
+                        <td th:text="${row.booked()}"></td>
+                        <td th:text="${row.unbooked()}"></td>
+                        <td th:text="${row.cancelled()}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p th:if="${#lists.isEmpty(appointmentReport.rows())}">
+            No appointments found for this time period.
+        </p>
+
+    </section>
 
     <!-- RESULTS -->
-    <section class="report-card" th:if="${report != null}">
+    <section class="report-card" th:if="${userReport != null}">
         <h2>User Report</h2>
         <p class="report-months">
-            Months: <span th:text="${#strings.listJoin(report.months(), ', ')}"></span>
+            Months: <span th:text="${#strings.listJoin(userReport.months(), ', ')}"></span>
         </p>
 
         <div class="table-wrap">
@@ -203,18 +316,18 @@ dialog#monthDialog label {
                     <th>User</th>
                     <th>Username</th>
                     <th>Role</th>
-                    <th th:each="c : ${report.categories()}" th:text="${c} + ' Booked'"></th>
+                    <th th:each="c : ${userReport.categories()}" th:text="${c} + ' Booked'"></th>
                     <th>Total Booked</th>
                     <th>Cancelled</th>
                     <th>Active?</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="row : ${report.rows()}">
+                <tr th:each="row : ${userReport.rows()}">
                     <td th:text="${row.name()}"></td>
                     <td th:text="${row.username()}"></td>
                     <td th:text="${row.role()}"></td>
-                    <td th:each="c : ${report.categories()}"
+                    <td th:each="c : ${userReport.categories()}"
                         th:text="${row.bookedByCategory().get(c)}"></td>
                     <td th:text="${row.totalBooked()}"></td>
                     <td th:text="${row.cancelled()}"></td>
@@ -228,7 +341,7 @@ dialog#monthDialog label {
             </table>
         </div>
 
-        <p th:if="${#lists.isEmpty(report.rows())}">No users found.</p>
+        <p th:if="${#lists.isEmpty(userReport.rows())}">No users found.</p>
     </section>
 
 </main>

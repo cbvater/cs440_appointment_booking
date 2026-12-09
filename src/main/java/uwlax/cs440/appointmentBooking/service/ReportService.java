@@ -38,6 +38,18 @@ public class ReportService {
     public record UserReport(List<String> months, List<String> categories,
                              List<UserReportRow> rows) {}
 
+    /** One appointments line in report */
+    public record AppointmentCategoryStats(
+            String category,
+            long total,
+            long booked,
+            long unbooked,
+            long cancelled) {}
+
+    public record AppointmentReport(
+            String period,
+            List<AppointmentCategoryStats> rows) {}
+
     private final AppointmentRepository appointmentRepository;
     private final UserRepository userRepository;
 
@@ -108,5 +120,88 @@ public class ReportService {
 
         return new UserReport(monthLabels, ServiceCategories.ALL, rows);
     }
+
+    public AppointmentReport generateAppointmentReport(String period) {
+
+        if (period == null || period.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Please select a time period.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        LocalDateTime start;
+
+        switch (period) {
+            case "LAST_7_DAYS":
+                start = now.minusDays(7);
+                break;
+
+            case "LAST_30_DAYS":
+                start = now.minusDays(30);
+                break;
+
+            case "LAST_365_DAYS":
+                start = now.minusDays(365);
+                break;
+
+            case "ALL_TIME":
+                start = null;
+                break;
+
+            default:
+                throw new IllegalArgumentException(
+                        "Invalid appointment report time period.");
+        }
+
+        // Get appointments within the selected time period
+        List<Appointment> appointments = appointmentRepository
+                .findAll()
+                .stream()
+                .filter(a -> {
+                    if (start == null) {
+                        return true;
+                    }
+
+                    return !a.getTime().isBefore(start)
+                            && !a.getTime().isAfter(now);
+                })
+                .toList();
+
+        // Calculate statistics for each category
+        List<AppointmentCategoryStats> rows = new ArrayList<>();
+
+        for (String category : ServiceCategories.ALL) {
+
+            List<Appointment> categoryAppointments = appointments
+                    .stream()
+                    .filter(a -> category.equals(a.getCategory()))
+                    .toList();
+
+            long total = categoryAppointments.size();
+
+            long cancelled = categoryAppointments.stream()
+                    .filter(Appointment::isCancelled)
+                    .count();
+
+            long booked = categoryAppointments.stream()
+                    .filter(a -> a.isBooked() && !a.isCancelled())
+                    .count();
+
+            long unbooked = categoryAppointments.stream()
+                    .filter(a -> !a.isBooked() && !a.isCancelled())
+                    .count();
+
+            rows.add(new AppointmentCategoryStats(
+                    category,
+                    total,
+                    booked,
+                    unbooked,
+                    cancelled));
+        }
+
+        return new AppointmentReport(period, rows);
+    }
+
 }
 

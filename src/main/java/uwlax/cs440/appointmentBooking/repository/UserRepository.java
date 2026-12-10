@@ -1,6 +1,8 @@
 package uwlax.cs440.appointmentBooking.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import uwlax.cs440.appointmentBooking.model.User;
 
 import java.util.List;
@@ -30,4 +32,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
     List<User> findByRole(String role);
     List<User> findByRoleIn(List<String> roles);
+
+    @Query("""
+            SELECT u FROM User u
+            WHERE (:name = '' OR LOWER(u.firstName) LIKE CONCAT('%', LOWER(:name), '%')
+                OR LOWER(u.lastName) LIKE CONCAT('%', LOWER(:name), '%')
+                OR LOWER(u.username) LIKE CONCAT('%', LOWER(:name), '%')
+                OR LOWER(CONCAT(CONCAT(u.firstName, ' '), u.lastName))
+                    LIKE CONCAT('%', LOWER(:name), '%'))
+              AND (:role = '' OR u.role = :role)
+              AND (:active IS NULL OR u.active = :active)
+            ORDER BY u.lastName, u.firstName
+            """)
+    List<User> searchUsers(@Param("name") String name,
+                           @Param("role") String role,
+                           @Param("active") Boolean active);
 }

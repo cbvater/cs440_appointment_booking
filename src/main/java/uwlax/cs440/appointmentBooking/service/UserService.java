@@ -100,6 +100,18 @@ public class UserService {
         return userRepository.findById(id).orElse(null);
     }
 
+    public List<User> searchUsers(String name, String role, String status) {
+        String normalizedName = name == null ? "" : name.trim();
+        String normalizedRole = role == null ? "" : role.trim();
+        Boolean active = null;
+        if ("active".equalsIgnoreCase(status)) {
+            active = true;
+        } else if ("inactive".equalsIgnoreCase(status)) {
+            active = false;
+        }
+        return userRepository.searchUsers(normalizedName, normalizedRole, active);
+    }
+
     /**
      * Soft-deletes a customer account and cancels their future bookings.
      *
@@ -123,5 +135,25 @@ public class UserService {
         user.setActive(false);
         userRepository.save(user);
         return cancelled;
+    }
+
+    /**
+     * Admin deactivates (false) or reactivates (true) an account.
+     * Deactivating a customer goes through deleteAccount(), so their future
+     * bookings are cancelled and the providers are notified, exactly like a
+     * self-service delete. Reactivating just flips the account back on.
+     */
+    @Transactional
+    public void setActive(long userId, boolean active) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("That user does not exist."));
+
+        if (!active && user.isActive() && "User".equals(user.getRole())) {
+            deleteAccount(userId);
+            return;
+        }
+
+        user.setActive(active);
+        userRepository.save(user);
     }
 }

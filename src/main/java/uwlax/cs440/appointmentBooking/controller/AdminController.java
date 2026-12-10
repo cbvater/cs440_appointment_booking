@@ -311,7 +311,7 @@ public class AdminController {
                 model.addAttribute("error", ex.getMessage());
             }
         }
-        
+
         return "adminReports";
     }
 

@@ -10,6 +10,8 @@
 
 <body>
 
+<form id="deleteAccountForm" action="/deleteAccount" method="post" hidden></form>
+
 <nav class="navbar">
     <div class="nav-left">
         <button class="nav-button" onclick="window.location='/userHome'">My Appts</button>
@@ -194,7 +196,7 @@
         });
 
         confirmDelete.addEventListener('click', () => {
-            alert("Account deletion logic goes here.");
+            document.getElementById('deleteAccountForm').submit();
         });
 
         /* BOOK CONFIRMATION MODAL */

@@ -21,6 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
@@ -255,6 +258,30 @@ class AppointmentServiceTest {
                 .searchOpenSlots(42L, null, null, null, null, null);
 
         assertThat(results).containsExactly(earlier, backToBack);
+    }
+
+    @Test
+    void cancelFutureBookingsCancelsOnlyUpcomingAndNotifiesProvider() {
+        AppointmentService service = newService();
+        LocalDateTime base = LocalDateTime.now().plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0);
+        Appointment upcoming = slot(base, base.plusHours(1), 7);
+        upcoming.setName("Checkup");
+        upcoming.setBooked(true);
+        upcoming.setUserId(42);
+        Appointment past = slot(LocalDateTime.now().minusDays(1),
+                LocalDateTime.now().minusDays(1).plusHours(1), 8);
+        past.setBooked(true);
+        past.setUserId(42);
+        when(appointmentRepository.findByUserIdAndBookedTrueAndCancelledFalse(42))
+                .thenReturn(List.of(upcoming, past));
+
+        int count = service.cancelFutureBookingsForUser(42, "Jane Doe");
+
+        assertThat(count).isEqualTo(1);
+        assertThat(upcoming.isCancelled()).isTrue();
+        assertThat(past.isCancelled()).isFalse();
+        verify(notificationService).notifyUser(eq(7L), contains("Checkup"));
+        verify(notificationService, never()).notifyUser(eq(8L), anyString());
     }
 
     private AppointmentService newService() {

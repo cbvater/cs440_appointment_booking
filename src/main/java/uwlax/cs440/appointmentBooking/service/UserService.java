@@ -2,6 +2,7 @@ package uwlax.cs440.appointmentBooking.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import uwlax.cs440.appointmentBooking.model.User;
 import uwlax.cs440.appointmentBooking.repository.UserRepository;
 import java.util.List;
@@ -35,20 +36,31 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AppointmentService appointmentService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       AppointmentService appointmentService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.appointmentService = appointmentService;
     }
 
     public Optional<User> userLogin(String username, String password){
         Optional<User> found = userRepository.findByUsername(username);
 
         if (found.isPresent()
+                && found.get().isActive()
                 && passwordEncoder.matches(password, found.get().getPasswordHash())) {
             return found;
         }
         return Optional.empty();
+    }
+
+    public boolean isDeactivatedAccountLogin(String username, String password) {
+        Optional<User> found = userRepository.findByUsername(username);
+        return found.isPresent()
+                && !found.get().isActive()
+                && passwordEncoder.matches(password, found.get().getPasswordHash());
     }
 
     /**
@@ -79,7 +91,6 @@ public class UserService {
 
         return userRepository.save(user);
     }
-
     /* searches for all user accounts */
     public List<User> getAllUsers() {
         return userRepository.findAll();
@@ -89,4 +100,28 @@ public class UserService {
         return userRepository.findById(id).orElse(null);
     }
 
+    /**
+     * Soft-deletes a customer account and cancels their future bookings.
+     *
+     * @return number of appointments cancelled
+     * @throws IllegalArgumentException when the account cannot be deleted
+     */
+    @Transactional
+    public int deleteAccount(long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("That user does not exist."));
+        if (!"User".equals(user.getRole())) {
+            throw new IllegalArgumentException("Only customer accounts can be deleted.");
+        }
+        if (!user.isActive()) {
+            throw new IllegalArgumentException("That account has already been deleted.");
+        }
+
+        int cancelled = appointmentService.cancelFutureBookingsForUser(
+                userId, user.getFirstName() + " " + user.getLastName());
+
+        user.setActive(false);
+        userRepository.save(user);
+        return cancelled;
+    }
 }

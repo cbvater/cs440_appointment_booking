@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import jakarta.servlet.http.HttpSession;
@@ -313,6 +314,56 @@ public class AdminController {
         }
 
         return "adminReports";
+    }
+
+    // ------------------------------------------------------------
+    // MANAGE USERS
+    // ------------------------------------------------------------
+
+    @GetMapping("/adminUsers")
+    public String adminUsers(@RequestParam(required = false) String name,
+                             @RequestParam(required = false) String role,
+                             @RequestParam(required = false) String status,
+                             HttpSession session,
+                             Model model) {
+        if (!"Admin".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+        model.addAttribute("users", userService.searchUsers(name, role, status));
+        model.addAttribute("name", name);
+        model.addAttribute("role", role);
+        model.addAttribute("status", status);
+        return "adminUsers";
+    }
+
+    @PostMapping("/adminUsers/{id}/active")
+    public String setUserActive(@PathVariable long id,
+                                @RequestParam boolean active,
+                                @RequestParam(required = false) String name,
+                                @RequestParam(required = false) String role,
+                                @RequestParam(required = false) String status,
+                                HttpSession session,
+                                RedirectAttributes redirectAttributes) {
+        if (!"Admin".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+        long adminId = ((Number) session.getAttribute("userId")).longValue();
+        if (id == adminId) {
+            redirectAttributes.addFlashAttribute("error", "You cannot deactivate your own account.");
+        } else {
+            try {
+                userService.setActive(id, active);
+            } catch (IllegalArgumentException ex) {
+                redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            }
+        }
+
+        // keep the admin's current search after the click
+        UriComponentsBuilder redirect = UriComponentsBuilder.fromPath("/adminUsers");
+        addQueryParam(redirect, "name", name);
+        addQueryParam(redirect, "role", role);
+        addQueryParam(redirect, "status", status);
+        return "redirect:" + redirect.toUriString();
     }
 
 // ------------------------------------------------------------

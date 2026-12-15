@@ -55,9 +55,61 @@
     </div>
 </nav>
 
-<main>
+<main class="provider-home-main">
     <h1>Appointment History</h1>
-    <p>Your past appointments will appear here.</p>
+
+    <div class="appointments-container">
+
+        <section class="appointments-panel">
+            <h2>Past Appointments I Have Booked</h2>
+
+            <div th:if="${#lists.isEmpty(bookedAppointments)}">
+                <p>You have no booked appointments.</p>
+            </div>
+
+            <div th:each="appointment : ${bookedAppointments}" class="slot-card"
+                 th:classappend="${appointment.cancelled} ? 'cancelled' : ''">
+                <div class="slot-info">
+                    <h2 th:text="${appointment.name}"></h2>
+
+                    <span th:if="${appointment.cancelled}" class="cancelled-label">Cancelled</span>
+
+                    <p><strong>Time: </strong><span th:text="${#temporals.format(appointment.time, 'MMM d, yyyy h:mm a') + ' – ' + #temporals.format(appointment.endTime, 'h:mm a')}"></span></p>
+                    <p><strong>Category: </strong><span th:text="${appointment.category}"></span></p>
+                    <p><strong>Location: </strong><span th:text="${appointment.location}"></span></p>
+                    <div th:with="provider=${providerProfiles[appointment.serviceProviderId]}">
+                        <p th:if="${provider != null}"><strong>Service Provider: </strong><span th:text="${provider.user.firstName + ' ' + provider.user.lastName + ', ' + provider.company}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="appointments-panel">
+            <h2>Past Appointments Booked With Me</h2>
+
+            <div th:if="${#lists.isEmpty(providerAppointments)}">
+                <p>No customers have booked appointments with you.</p>
+            </div>
+
+            <div th:each="appointment : ${providerAppointments}" class="slot-card"
+                 th:classappend="${appointment.cancelled} ? 'cancelled' : ''">
+
+                <div class="slot-info">
+                    <h2 th:text="${appointment.name}"></h2>
+
+                    <span th:if="${appointment.cancelled}" class="cancelled-label">Cancelled</span>
+
+                    <p><strong>Time: </strong><span th:text="${#temporals.format(appointment.time, 'MMM d, yyyy h:mm a') + ' – ' + #temporals.format(appointment.endTime, 'h:mm a')}"></span></p>
+                    <p><strong>Category: </strong><span th:text="${appointment.category}"></span></p>
+                    <p><strong>Location: </strong><span th:text="${appointment.location}"></span></p>
+                    <div th:with="bookedUser=${users[appointment.userId]}">
+                        <p th:if="${bookedUser != null}"><strong>Booked User: </strong><span th:text="${bookedUser.firstName + ' ' + bookedUser.lastName}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
 </main>
 
 <div id="deleteModal" class="modal hidden">

@@ -105,8 +105,8 @@ public class ServiceProviderController {
         }
 
         long providerId = (long) session.getAttribute("userId");
-        List<Appointment> bookedAppointments = appointmentService.getCustomerBookingsInOrder(providerId);
-        List<Appointment> providerAppointments = appointmentService.getProviderBookings(providerId);
+        List<Appointment> bookedAppointments = appointmentService.getUpcomingCustomerBookingsInOrder(providerId);
+        List<Appointment> providerAppointments = appointmentService.getUpcomingProviderBookings(providerId);
         Map<Long, ServiceProvider> providerProfiles = appointmentService.getProviderProfiles(bookedAppointments);
         Map<Long, User> users = new HashMap<>();
         for (Appointment appt : providerAppointments) {
@@ -204,10 +204,26 @@ public class ServiceProviderController {
     }
 
     @GetMapping("/serviceProviderApptHistory")
-    public String appointmentHistory(HttpSession session) {
-        if (session.getAttribute("user") == null) {
+    public String appointmentHistory(HttpSession session, Model model) {
+        if (!"Service Provider".equals(session.getAttribute("role"))) {
             return "redirect:/login";
         }
+
+        long providerId = (long) session.getAttribute("userId");
+        List<Appointment> bookedAppointments = appointmentService.getPastCustomerBookingsInOrder(providerId);
+        Map<Long, ServiceProvider> providerProfiles = appointmentService.getProviderProfiles(bookedAppointments);
+        List<Appointment> providerAppointments = appointmentService.getPastProviderBookings(providerId);
+        Map<Long, User> users = new HashMap<>();
+
+        for (Appointment appt : providerAppointments) {
+            userRepository.findById(appt.getUserId()).ifPresent(user -> users.put(user.getUserId(), user));
+        }
+
+        model.addAttribute("bookedAppointments", bookedAppointments);
+        model.addAttribute("providerAppointments", providerAppointments);
+        model.addAttribute("providerProfiles", providerProfiles);
+        model.addAttribute("users", users);
+
         return "serviceProviderApptHistory";
     }
 

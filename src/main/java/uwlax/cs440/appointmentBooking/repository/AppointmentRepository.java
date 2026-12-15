@@ -48,6 +48,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     // Providers upcoming appointments
     List<Appointment> findByServiceProviderIdAndBookedTrueOrderByTimeAsc(Long serviceProviderId);
 
+    // Providers upcoming appointments booked with them
+    List<Appointment> findByServiceProviderIdAndBookedTrueAndTimeAfterOrderByTimeAsc(long serviceProviderId, LocalDateTime now);
+
+    // Providers past appointments booked with them
+    List<Appointment> findByServiceProviderIdAndBookedTrueAndTimeLessThanEqualOrderByTimeAsc(long serviceProviderId, LocalDateTime now);
+
 
     // Everything on a provider's schedule that is still active (not cancelled),
     // booked or open. Used to detect overlapping slots.

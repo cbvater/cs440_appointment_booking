@@ -69,6 +69,15 @@ public class AppointmentService {
     public List<Appointment> getProviderBookings(long providerId) {
         return repo.findByServiceProviderIdAndBookedTrueOrderByTimeAsc(providerId);
     }
+
+    public List<Appointment> getUpcomingProviderBookings(long providerId) {
+        return repo.findByServiceProviderIdAndBookedTrueAndTimeAfterOrderByTimeAsc(providerId, LocalDateTime.now());
+    }
+
+    public List<Appointment> getPastProviderBookings(long providerId) {
+        return repo.findByServiceProviderIdAndBookedTrueAndTimeLessThanEqualOrderByTimeAsc(providerId, LocalDateTime.now());
+    }
+
     /**
      * Finds all appointments unbooked or not
      * Used for admin

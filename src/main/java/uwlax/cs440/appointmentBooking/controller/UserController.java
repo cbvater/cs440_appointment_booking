@@ -126,7 +126,7 @@ public class UserController {
 
         long userID = (long) session.getAttribute("userId");
 
-        List<Appointment> appointments = appointmentService.getCustomerBookingsInOrder(userID);
+        List<Appointment> appointments = appointmentService.getUpcomingCustomerBookingsInOrder(userID);
         Map<Long, ServiceProvider> providerProfiles = appointmentService.getProviderProfiles(appointments);
 
         model.addAttribute("appointments", appointments);
